@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "research-intelligence",
+  "version": "1.0.0",
+  "description": "Evidence-first competitive research, product analysis, engineering optimization, and coordinated synthesis.",
+  "author": {
+    "name": "Tyler Kleeberger"
+  },
+  "homepage": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "repository": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "license": "MIT",
+  "keywords": ["research", "competitive-analysis", "product-intelligence", "subagents"]
+}

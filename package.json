@@ -2,7 +2,7 @@
   "name": "claude-code-engineering-system",
   "version": "1.0.0",
   "private": true,
-  "description": "An installable Claude Code plugin for plan-driven software delivery with deterministic quality gates.",
+  "description": "A Claude Code marketplace for engineering delivery, parallel review, and research intelligence.",
   "type": "module",
   "scripts": {
     "check": "npm run check:json && npm run check:shell && npm test",

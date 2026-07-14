@@ -19,7 +19,7 @@ SAFE_PATH=$(ROOT="$ROOT" FILE_PATH="$FILE_PATH" node -e '
 case "$SAFE_PATH" in
   *.js|*.jsx|*.ts|*.tsx|*.json|*.css|*.scss|*.html|*.md|*.yaml|*.yml)
     if [[ -x node_modules/.bin/prettier ]] && \
-       compgen -G '.prettier*' >/dev/null || [[ -f prettier.config.js ]] || [[ -f prettier.config.mjs ]]; then
+       { compgen -G '.prettier*' >/dev/null || [[ -f prettier.config.js ]] || [[ -f prettier.config.mjs ]]; }; then
       node_modules/.bin/prettier --write "$SAFE_PATH" >/dev/null 2>&1 || true
     fi
     ;;

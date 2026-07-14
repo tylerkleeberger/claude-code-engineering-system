@@ -51,6 +51,30 @@ test('git guard blocks bypass and destructive flags', () => {
   }
 });
 
+test('git guard allows force-with-lease on an unprotected feature branch', () => {
+  const cwd = repository();
+  spawnSync('git', ['switch', '-q', '-c', 'feature/rebase'], { cwd });
+  const result = hook(
+    'pre-git-guard.sh',
+    { tool_input: { command: 'git push --force-with-lease origin feature/rebase' } },
+    cwd,
+  );
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '');
+});
+
+test('git guard blocks force-with-lease to a protected branch', () => {
+  const cwd = repository();
+  spawnSync('git', ['switch', '-q', '-c', 'feature/rebase'], { cwd });
+  const result = hook(
+    'pre-git-guard.sh',
+    { tool_input: { command: 'git push --force-with-lease origin HEAD:main' } },
+    cwd,
+  );
+  assert.equal(decision(result).permissionDecision, 'deny');
+  assert.match(decision(result).permissionDecisionReason, /protected branch 'main'/);
+});
+
 test('plan enforcement is opt-in', () => {
   const cwd = repository();
   const result = hook('require-plan.sh', { tool_input: { file_path: 'src/index.ts' } }, cwd);

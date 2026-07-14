@@ -15,7 +15,8 @@ and the acceptance criteria. The diff is the review subject; inspect adjacent co
 
 ## Lenses
 
-Use applicable entries from `workflows/review-lenses.json`. Run lenses independently for a substantial diff:
+Run applicable lenses independently for a substantial diff. When the `review-swarm` plugin is installed,
+invoke `/review-swarm:review-change` for isolated parallel discovery and adversarial verification:
 
 - correctness and edge cases;
 - security and authorization;

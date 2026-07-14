@@ -11,5 +11,7 @@ Claude Code hooks execute with the user's local permissions. This repository the
 small, inspectable, offline, and dependency-free. Review `plugins/engineering-system/hooks/hooks.json` and
 the referenced scripts before installation.
 
-The plugin does not collect telemetry, make network requests, or read credentials. It only inspects the
-current repository and the event JSON provided on standard input.
+The marketplace does not collect telemetry or own credentials. Engineering hooks are offline and inspect
+only the current repository plus event JSON supplied on standard input. The research plugin may use Claude
+Code's web search and fetch tools when the user explicitly invokes a research skill; source URLs and selected
+claims are written only to the user's current repository.

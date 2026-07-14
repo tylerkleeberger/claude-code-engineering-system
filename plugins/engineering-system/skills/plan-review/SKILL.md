@@ -15,8 +15,10 @@ Build a small manifest of the sources that govern the work.
 
 ## Independent lenses
 
-Use the bundled `workflows/review-lenses.json`. Run applicable lenses independently. For a large plan,
-delegate lenses in parallel; each agent receives the full plan but only its assigned concern.
+Run applicable concerns independently: correctness, security, contracts, tests, architecture, performance,
+experience, and release risk. When the `review-swarm` plugin is installed, invoke
+`/review-swarm:review-plan` so each concern receives the same fixed plan manifest in an isolated context and
+all candidates receive a fresh falsification pass.
 
 Each candidate finding must contain:
 

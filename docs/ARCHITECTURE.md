@@ -2,79 +2,76 @@
 
 ## Goal
 
-Make high-quality engineering behavior the default in an agentic coding session without pretending that
-every decision can be automated.
+Make high-quality engineering and research behavior reusable in Claude Code without pretending every
+decision can be automated.
 
-The system splits work along one boundary:
+The marketplace separates three concerns:
 
-- **Probabilistic layer:** skills and agents interpret context, compare options, and explain tradeoffs.
-- **Deterministic layer:** hooks inspect concrete events and enforce narrow invariants.
+- `engineering-system`: staged delivery and deterministic local safeguards;
+- `review-swarm`: independent discovery, adversarial verification, and human verdicts;
+- `research-intelligence`: evidence acquisition, product/code analysis, and inspectable synthesis.
 
-That boundary is the central design decision. A prompt can teach an agent to run tests; a pre-PR gate can
-prove that the tests actually ran successfully. Conversely, a shell hook cannot decide whether a domain
-model is coherent without becoming brittle, slow, and misleading.
+Each plugin installs independently. The root marketplace is distribution, not runtime coupling.
 
-## Control flow
+## Control layers
 
-1. `start-session` reconstructs state from the repository, not chat history.
-2. `plan` grounds acceptance criteria in existing code and writes an inspectable plan.
-3. `plan-review` tests load-bearing claims before code makes them expensive.
-4. `implement` changes one phase at a time and verifies each increment.
-5. `review` examines only the actual change set through independent concerns.
-6. `pr-ready` reruns project-native gates and prepares an evidence-backed handoff.
+| Layer | Owns | Does not own |
+|---|---|---|
+| Skills | reusable judgment, routing intent, ordered work, evidence gates | low-level policy enforcement |
+| Agents | one bounded problem in an isolated context | scope expansion or unsupervised publication |
+| Hooks | fast deterministic decisions at tool boundaries | subjective architecture or product judgment |
+| Commands | compact operator-facing entry points | reusable multi-stage behavior |
+| References/templates | progressive disclosure and stable schemas | implicit invocation |
 
-The workflow has two review points because they protect different assets. Plan review catches false
-assumptions while they are cheap. Diff review catches implementation defects that no plan could predict.
+Claude Code does not treat a `workflows/` directory as a native plugin component. Multi-step orchestration in
+this marketplace is implemented through skills that dispatch named agents and consume local references.
 
-## Component contracts
+## Engineering control flow
 
-### Skills
+1. `start-session` reconstructs durable state from the repository.
+2. `plan` grounds acceptance criteria in existing code.
+3. `plan-review` challenges load-bearing assumptions.
+4. `tdd` pins one observable behavior with red, green, and refactor evidence.
+5. `implement` advances the approved plan in small increments.
+6. `review` examines the actual change set.
+7. `pr-ready` reruns project-native gates and prepares a handoff.
 
-A skill owns reusable judgment. It declares when it should run, what it must read, its ordered workflow,
-and observable completion evidence. It may refer to bundled resources but must not assume files outside the
-plugin root.
+Hooks protect only rules that are local, fast, and explainable. Formatting and prose-link checks fail open;
+branch safety and opted-in plan enforcement may block.
 
-### Agents
+## Review control flow
 
-An agent owns a bounded subproblem with a narrow tool set. It returns source-grounded evidence to the parent
-session; it does not silently expand scope or commit changes.
+The coordinator produces one immutable subject manifest. Independent, read-only specialist sessions inspect
+that subject through separate lenses. A fresh verifier receives all candidates and tries to falsify them.
+Only verified findings reach the report, and only a human owner chooses the readiness verdict.
 
-### Workflows
+This prevents four common failures: subject drift, shared-context blind spots, finding inflation, and an
+agent accepting risk on behalf of an engineer.
 
-A review workflow separates discovery and verification. Independent lenses produce candidates. A final
-pass attempts to falsify each candidate against the supplied artifact before anything is reported.
+## Research control flow
 
-### Hooks
+Research uses a two-phase data model:
 
-A blocking hook is allowed only when the decision is:
+1. analysis skills write schema-conformant Markdown intermediates with evidence and confidence;
+2. a renderer produces a shareable brief without changing claims or scores.
 
-- local and deterministic;
-- fast enough to run at the tool boundary;
-- explainable in one sentence;
-- unlikely to block legitimate work;
-- configurable without editing plugin code.
-
-Advisory hooks may inspect weaker signals, but they must exit successfully when input is missing or
-ambiguous.
-
-### Commands
-
-Commands remain as a compatibility and operator surface. New reusable behavior lives in skills because
-skills support bundled resources and contextual invocation.
+Competitive subjects and codebase tracks run in isolated contexts. Operator gates control expensive scope
+and product judgment. Persistent state supports reuse and targeted refresh.
 
 ## Trust boundaries
 
-The plugin runs inside a developer's repository and inherits that user's permissions. It therefore:
+Plugins run with the user's Claude Code permissions.
 
-- never performs network requests from hooks;
-- never shells through event input;
-- treats paths from event JSON as data and validates their repository boundary;
-- formats only files that already exist and are inside the current worktree;
-- keeps blocking rules opt-in when projects differ materially.
+- Hook scripts are offline, dependency-free, and treat event input as data.
+- Review agents are read-only.
+- Research agents may use Claude's web search/fetch tools only when the user invokes research.
+- No plugin sends telemetry or owns credentials.
+- No agent commits, publishes, or accepts human risk without a separate explicit request.
+- Evidence capture stores selected claims and canonical URLs, not full third-party pages.
 
 ## Extension points
 
-Project configuration lives in `.claude/engineering-system.json`:
+Engineering hook configuration lives in `.claude/engineering-system.json`:
 
 ```json
 {
@@ -85,5 +82,5 @@ Project configuration lives in `.claude/engineering-system.json`:
 }
 ```
 
-Missing configuration keeps branch safety enabled and plan enforcement disabled. Projects opt into stricter
-behavior explicitly, which makes shared adoption possible across stacks and branch models.
+Research state lives under `.research-intelligence/` in the subject repository. Review reports use the
+bundled template but may be placed wherever the repository keeps plan or review evidence.

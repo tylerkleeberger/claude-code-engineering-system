@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "tyler-kleeberger-engineering",
-  "description": "Plan-driven engineering workflows and deterministic quality gates for Claude Code.",
+  "description": "Installable engineering, parallel review, and research-intelligence systems for Claude Code.",
   "owner": {
     "name": "Tyler Kleeberger"
   },
@@ -15,7 +15,29 @@
         "name": "Tyler Kleeberger"
       },
       "category": "development",
-      "tags": ["engineering", "quality", "sdlc", "hooks"]
+      "tags": ["engineering", "quality", "sdlc", "hooks", "tdd"]
+    },
+    {
+      "name": "review-swarm",
+      "source": "./plugins/review-swarm",
+      "description": "Parallel specialist review agents with adversarial re-verification and a human verdict gate.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Tyler Kleeberger"
+      },
+      "category": "development",
+      "tags": ["code-review", "subagents", "parallel", "verification"]
+    },
+    {
+      "name": "research-intelligence",
+      "source": "./plugins/research-intelligence",
+      "description": "Evidence-first competitive research, product analysis, engineering optimization, and coordinated synthesis.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Tyler Kleeberger"
+      },
+      "category": "productivity",
+      "tags": ["research", "competitive-analysis", "product", "subagents"]
     }
   ]
 }

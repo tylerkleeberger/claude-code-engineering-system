@@ -13,9 +13,9 @@ if [[ "$INPUT" =~ git[[:space:]]+(commit|push)[^\n]*(--no-verify) ]]; then
   deny "Blocked --no-verify. Keep repository hooks enabled and fix the failing check."
 fi
 
-if [[ "$INPUT" =~ git[[:space:]]+push[^\n]*(--force|-f)([[:space:]]|$) ]] || \
-   [[ "$INPUT" =~ git[[:space:]]+push[^\n]*--force-with-lease ]]; then
-  deny "Force pushes are disabled by the engineering-system safety hook. Use a new commit or update the project policy deliberately."
+if [[ "$INPUT" =~ git[[:space:]]+push[^\n]*(--force|-f)([[:space:]]|$) ]] && \
+   [[ ! "$INPUT" =~ --force-with-lease ]]; then
+  deny "Plain force pushes are blocked. Use --force-with-lease on an unprotected feature branch when history replacement is deliberate."
 fi
 
 if [[ "$INPUT" =~ git[[:space:]]+reset[^\n]*--hard ]] || \
@@ -36,7 +36,8 @@ if [[ "$INPUT" =~ git[[:space:]]+push ]]; then
 
   while IFS= read -r branch; do
     [[ -z "$branch" ]] && continue
-    if [[ "$CURRENT_BRANCH" == "$branch" ]] || [[ "$INPUT" =~ (^|[[:space:]/:])$branch([[:space:]]|$) ]]; then
+    if [[ "$INPUT" =~ (^|[[:space:]/:])$branch([[:space:]]|$) ]] || \
+       { [[ "$CURRENT_BRANCH" == "$branch" ]] && [[ "$INPUT" =~ ^[[:space:]]*git[[:space:]]+push([[:space:]]+[^[:space:]-]+)?[[:space:]]*$ ]]; }; then
       deny "Direct push to protected branch '${branch}' is blocked. Push a feature branch and merge through review."
     fi
   done <<< "$PROTECTED"

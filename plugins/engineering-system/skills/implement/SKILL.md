@@ -22,7 +22,8 @@ For each unchecked phase:
 
 1. Read adjacent implementations, tests, and public exports before writing.
 2. Make the smallest coherent change that fulfills the phase.
-3. Add or update tests alongside behavior, not after all phases.
+3. For behavior that can be specified first, invoke `tdd` and complete a red-green-refactor loop. Otherwise,
+   state the exception and add or update tests alongside the behavior.
 4. Run the phase's narrow verification command.
 5. Inspect the diff for unintended files, generated artifacts, secrets, and debug code.
 6. Mark the phase complete only after its verification succeeds.
@@ -36,6 +37,8 @@ stack. If a plan claim is false, pause that phase, document the evidence, and re
 - Use `explorer` for bounded read-only questions about unfamiliar code.
 - Use `test-writer` when behavior exists and a separate test-design pass adds value.
 - Use `doc-updater` after public contracts or operator behavior change.
+- Use the separately installable `review-swarm` for substantial diffs that benefit from parallel isolated
+  lenses and an independent falsification pass.
 
 Agents do not commit, widen scope, or overwrite files changed by another worker.
 

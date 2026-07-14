@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "review-swarm",
+  "version": "1.0.0",
+  "description": "Parallel specialist reviews with isolated context, adversarial re-verification, and a human verdict gate.",
+  "author": {
+    "name": "Tyler Kleeberger"
+  },
+  "homepage": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "repository": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "license": "MIT",
+  "keywords": ["code-review", "subagents", "parallel-review", "verification"]
+}

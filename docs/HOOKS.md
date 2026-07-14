@@ -23,7 +23,7 @@ Unknown keys are ignored. Invalid JSON produces an advisory warning and falls ba
 Runs before Bash tool calls. It blocks:
 
 - `git commit` or `git push` with `--no-verify`;
-- force pushes;
+- plain `--force`/`-f` pushes, while allowing `--force-with-lease` on unprotected feature branches;
 - direct pushes to configured protected branches;
 - destructive `git reset --hard` and `git clean -fdx` commands.
 

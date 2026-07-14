@@ -1,202 +1,255 @@
-# Claude Code Engineering System
+# Claude Code Engineering Marketplace
 
-An installable Claude Code plugin for taking software work from an ambiguous request to a reviewed,
-release-ready change.
+Three installable Claude Code systems for software delivery, parallel review, and evidence-first product
+research.
 
-The system combines **skills that explain the work**, **agents that isolate bounded tasks**, and **hooks
-that enforce the rules humans and models are most likely to skip**. It is intentionally stack-neutral: the
-workflow discovers a repository's own commands and conventions instead of imposing a framework.
+This is a working marketplace, not a prompt gallery. It packages skills, specialized subagents, commands,
+and deterministic hooks behind one install surface. Each plugin can stand alone; together they cover the
+path from orientation and test-driven implementation through adversarial review and research-backed
+prioritization.
 
-> Advice is not compliance. If a rule must hold every time, make the cheap part deterministic and leave
-> judgment to the engineer.
+> Advice is not compliance. Use skills and agents for judgment. Use hooks for local rules that can be
+> decided quickly, deterministically, and with a clear recovery path.
 
-## What this proves
+## The three plugins
 
-This is not a prompt collection. It is a small engineering control plane:
+| Plugin | What it does | Native Claude Code components |
+|---|---|---|
+| `engineering-system` | Orients, plans, challenges assumptions, drives TDD, implements, reviews, and prepares a change for handoff | 8 skills, 3 agents, 1 command, 4 hook safeguards |
+| `review-swarm` | Reviews one fixed plan or diff through parallel specialist contexts, then gives every candidate to a fresh falsification pass | 3 skills, 9 read-only agents |
+| `research-intelligence` | Surveys a market, analyzes product opportunities and a repository in parallel, then composes an evidence-linked brief | 5 skills, 5 research and analysis agents |
 
-- A seven-stage SDLC chain: `start-session → plan → plan-review → implement → review → pr-ready`
-- A `skill-creator` guide for authoring, evaluating, and maintaining new skills
-- Three specialized agents for source-grounded exploration, tests, and documentation
-- Local hooks for branch safety, plan enforcement, formatting, and reference integrity
-- Review workflow assets that separate discovery from adversarial verification
-- An installer and marketplace manifest that reduce activation to one command
+The marketplace uses current Claude Code plugin conventions: one root marketplace manifest and one plugin
+manifest per independently installable package. Coordination protocols live in skills and references;
+`workflows/` is not presented as a native Claude Code plugin component.
 
-The public package is a sanitized, stack-neutral edition of a larger daily-use system: 39 skills, 13 hooks,
-three agents, three multi-lens review workflows, and six command surfaces. Variants of that system have
-been used by engineers at Briebug and KCS. No client code, client data, or private project instructions are
-included here.
-
-## Architecture
+## System map
 
 ```text
-request
-   │
-   ▼
-skills ────────── explain the staged workflow and required evidence
-   │
-   ├── agents ─── perform bounded exploration, testing, and documentation work
-   │
-   ├── workflows  run independent review lenses, then verify candidate findings
-   │
-   └── commands ─ provide a compact operator-facing status surface
-   │
-   ▼
-hooks ─────────── enforce non-negotiable local rules at tool boundaries
-   │
-   ▼
-evidence ──────── plan, tests, review findings, and release-ready change
+ambiguous request
+      │
+      ▼
+engineering-system
+  orient → plan → challenge → TDD ↔ implement → review → ship evidence
+      │                         │
+      │                         └── deterministic hook gates
+      │
+      ├──────────────► review-swarm
+      │                 8 isolated specialist contexts
+      │                           │
+      │                    adversarial verifier
+      │                           │
+      │                     human verdict gate
+      │
+      └──────────────► research-intelligence
+                        market survey
+                         /        \
+                product analysis  codebase analysis
+                         \        /
+                      coordinated synthesis
+                               │
+                     inspectable research brief
 ```
-
-| Layer | Responsibility | Failure mode it prevents |
-|---|---|---|
-| Skills | Tell Claude what good work looks like at each stage | Improvised, context-free execution |
-| Agents | Isolate narrow work with explicit inputs and outputs | One oversized context doing everything poorly |
-| Workflows | Review the same artifact through independent lenses | A single reviewer sharing the author's blind spots |
-| Hooks | Inspect or block tool calls deterministically | Rules being remembered only when convenient |
-| Commands | Give operators fast, read-only status | Starting work without knowing branch or plan state |
-
-The layers are deliberately asymmetric. Skills can reason about tradeoffs. Hooks should only enforce rules
-that are cheap to determine, low-noise, and easy to explain when blocked. See
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design decisions.
 
 ## Install
 
-### From the marketplace
-
-After this repository is public:
+### Add the marketplace in Claude Code
 
 ```text
 /plugin marketplace add tylerkleeberger/claude-code-engineering-system
-/plugin install engineering-system@tyler-kleeberger-engineering
 ```
 
-Restart Claude Code, then run:
+Install the full suite:
 
 ```text
-/engineering-system:start-session
+/plugin install engineering-system@tyler-kleeberger-engineering
+/plugin install review-swarm@tyler-kleeberger-engineering
+/plugin install research-intelligence@tyler-kleeberger-engineering
 ```
 
-### One-command project install
-
-The installer records the marketplace and enables the plugin at project scope so the configuration can be
-shared by a team:
+Or use the project-scoped installer from the Git repository that should share this configuration:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tylerkleeberger/claude-code-engineering-system/main/install.sh | bash
 ```
 
-For a review-first install, clone the repository and run `./install.sh --dry-run` before `./install.sh`.
-The script refuses to run outside a Git repository, checks for required executables, and never edits global
-Claude settings.
+Install one plugin with `--plugin engineering-system`, `--plugin review-swarm`, or
+`--plugin research-intelligence`. Preview every command with `--dry-run`. The installer refuses to run
+outside a Git worktree and never edits global Claude settings.
 
 ### Local development
 
 ```bash
 git clone https://github.com/tylerkleeberger/claude-code-engineering-system.git
 cd claude-code-engineering-system
+npm ci
 npm run check
+npm run secret-scan
 claude plugin validate .
-claude --plugin-dir ./plugins/engineering-system
 ```
 
-No runtime packages are required. Tests use the Node.js standard library and exercise hooks through the
-same JSON event shape Claude Code sends over standard input.
+No runtime package is required. Repository tests use the Node.js standard library.
 
-## Use the workflow
+## Engineering system
 
-| Stage | Invoke | Output |
+Invoke the lifecycle directly or let skill descriptions route the work:
+
+| Stage | Skill | Evidence produced |
 |---|---|---|
-| Orient | `/engineering-system:start-session` | Evidence-backed session briefing |
-| Plan | `/engineering-system:plan` | `docs/plan.md` with acceptance criteria and exact files |
-| Challenge | `/engineering-system:plan-review` | Grounded plan findings and a readiness verdict |
-| Build | `/engineering-system:implement` | Small verified increments with plan state updated |
-| Review | `/engineering-system:review` | Severity-ranked findings from the actual diff |
-| Ship | `/engineering-system:pr-ready` | Quality evidence and a pull-request-ready summary |
-| Extend | `/engineering-system:skill-creator` | A validated new or revised skill |
+| Orient | `/engineering-system:start-session` | Branch, worktree, governing docs, commands, next action |
+| Plan | `/engineering-system:plan` | Acceptance-linked plan with exact files and verification |
+| Challenge | `/engineering-system:plan-review` | Source-grounded assumptions and readiness verdict |
+| Test | `/engineering-system:tdd` | Observed red, minimal green, refactor, affected-suite evidence |
+| Build | `/engineering-system:implement` | Small plan increments with current verification |
+| Review | `/engineering-system:review` | Actionable findings from the actual change set |
+| Handoff | `/engineering-system:pr-ready` | Fresh quality gates, secret scan, risk, and PR-ready summary |
+| Extend | `/engineering-system:skill-creator` | A placed, evaluated, and validated skill |
 
-The chain is a default, not ceremony for ceremony's sake. The skills explicitly scale evidence to risk. A
-documentation typo does not need the same planning depth as an authorization change; both still require the
-agent to state what it verified.
+The TDD skill is embedded in implementation when behavior can be specified first. It requires evidence that
+a test failed for the intended reason before production code made it pass. It also names legitimate escape
+paths for spikes, visual exploration, and legacy seams so discipline does not become theater.
 
-## Deterministic enforcement
+### Deterministic safeguards
 
-The plugin ships four local safeguards:
+The engineering plugin ships four local, inspectable hooks:
 
-1. `pre-git-guard.sh` blocks destructive Git flags and direct pushes to configured protected branches.
-2. `require-plan.sh` blocks source writes when the project opts into plan enforcement and no approved plan
-   exists.
-3. `format-written-file.sh` runs an existing project formatter against only the file just written.
-4. `check-path-integrity.sh` warns when explicit local Markdown links point at files that do not exist.
+1. `pre-git-guard.sh` blocks hook bypass, plain force pushes, protected-branch pushes, and destructive cleanup.
+   It allows `--force-with-lease` on an unprotected feature branch.
+2. `require-plan.sh` optionally blocks source writes until a project plan is approved.
+3. `format-written-file.sh` uses only a formatter already installed and configured by the project.
+4. `check-path-integrity.sh` warns when a changed Markdown file points to a missing local path.
 
-Hooks consume the event JSON on standard input and return documented Claude Code hook responses. They do
-not call a model, install dependencies, or use the network. Plan enforcement is opt-in through
-`.claude/engineering-system.json`; branch safety is on by default. See [`docs/HOOKS.md`](docs/HOOKS.md).
+Hooks consume Claude Code event JSON on standard input. They do not evaluate event input as shell, install
+packages, or make network calls. See [`docs/HOOKS.md`](docs/HOOKS.md).
+
+## Review swarm
+
+The review plugin makes context isolation visible and testable:
+
+1. The coordinator fixes one review subject: exact plan or base/diff, acceptance source, repository rules.
+2. Eight specialist agents inspect that same subject independently: correctness, security, contracts,
+   tests, architecture, performance, experience, and release risk.
+3. A ninth agent starts in a fresh context and tries to falsify every candidate.
+4. The coordinator removes duplicates and unsupported claims, then presents verified findings.
+5. A human chooses `READY`, `READY WITH ACCEPTED RISK`, or `REVISE`.
+
+The specialist agents are read-only and background-capable. Parallelism is used for independent discovery,
+not competing edits. A zero-finding lens is valid; a finding needs a concrete trigger, impact, and tight
+source location.
+
+```text
+/review-swarm:review-plan
+/review-swarm:review-change
+/review-swarm:recheck-findings
+```
+
+## Research intelligence
+
+The research plugin is a reusable analysis system with persistent, diffable state:
+
+```text
+/research-intelligence:survey-competitive-landscape
+/research-intelligence:recommend-product-enhancements
+/research-intelligence:recommend-engineering-optimizations
+/research-intelligence:run-intelligence-review
+/research-intelligence:render-research-brief
+```
+
+Its core controls are:
+
+- one isolated research session per confirmed market subject;
+- separate product and six-track codebase analysis branches;
+- dated URLs, evidence limits, counterevidence, and confidence on material claims;
+- Markdown intermediates that separate analysis from presentation;
+- human gates for competitor set, candidate curation, and final priority;
+- a fresh evidence-verification pass before coordinated synthesis;
+- `REUSE`, `REFRESH`, and `FRESH` modes so research compounds instead of restarting.
+
+Evidence files save selected claims and source positions, never full copied pages. Marketing claims prove
+that a capability is claimed, not that it works well. Missing evidence becomes `unknown`, not `absent`.
+
+Outputs live under `.research-intelligence/` in the subject repository. The final brief includes a coverage
+appendix showing dates, capabilities, sources, human gates, intermediates, and material limitations.
 
 ## Author a new skill
 
-A skill is useful when it captures reusable judgment—not merely a command alias. Start with a failure mode:
-what repeatedly goes wrong without this guidance, and what observable evidence proves the work is done?
+Start with a repeated failure mode, not a command alias. Define five things before drafting:
 
-Create `plugins/engineering-system/skills/<name>/SKILL.md`:
+1. trigger: the real user intent that should select the skill;
+2. boundary: the work it must not absorb;
+3. placement: lifecycle stage, embedded behavior, situational capability, or hook-gated recovery;
+4. output: the durable artifact or decision;
+5. evidence: how another engineer can verify completion.
+
+Create `plugins/<plugin>/skills/<kebab-name>/SKILL.md`:
 
 ```markdown
 ---
 name: dependency-upgrade
-description: Safely upgrade a project dependency when the user asks to update, replace, or audit a package.
+description: Upgrade or replace a project dependency using the installed version, current migration guidance, and project-native verification.
 ---
 
 # Dependency upgrade
 
-## Inputs
-- Target package and intended version range
-- The repository's package manager and lockfile
-
 ## Workflow
-1. Read the package manifest, lockfile, and project instructions.
-2. Read current upstream migration notes.
-3. Change the smallest dependency surface.
-4. Run affected tests, type-check, and build.
 
-## Verification
-- [ ] Installed and resolved versions are reported from the lockfile.
-- [ ] Relevant migration notes are linked.
-- [ ] Every executed quality check and its result is reported.
+1. Read repository instructions, manifest, lockfile, and existing wrappers.
+2. Verify current upstream migration guidance for the installed version.
+3. Change the smallest dependency surface.
+4. Run the affected tests, type check, and build.
+
+## Rationalization check
+
+| The excuse | The reality |
+|---|---|
+| "I know this package." | Installed versions and repository wrappers determine the valid API. |
+
+## Verification (before this is done)
+
+- [ ] The resolved version is reported from the lockfile.
+- [ ] Relevant migration guidance is linked.
+- [ ] Every project-native check and result is recorded.
 ```
 
-Then add three kinds of test prompt:
+Exercise direct, implicit, near-miss, and shortcut-pressure prompts. Compare behavior with and without the
+skill, revise the smallest general instruction that explains a failure, then run plugin validation. The
+bundled `/engineering-system:skill-creator` and [`docs/AUTHORING.md`](docs/AUTHORING.md) contain the full
+authoring contract.
 
-- **Direct:** an obvious request that must trigger the skill.
-- **Implicit:** a realistic request that needs the workflow without naming it.
-- **Near miss:** similar vocabulary that should invoke a different skill or no skill.
+## Design decisions
 
-Run those prompts with and without the skill, compare correctness and wasted work, revise, then run
-`claude plugin validate ./plugins/engineering-system`. The bundled `skill-creator` walks through intent,
-placement, progressive disclosure, evaluation, and maintenance. The full guide is in
-[`docs/AUTHORING.md`](docs/AUTHORING.md).
+### Durable state beats chat memory
 
-## Design philosophy
+Session orientation, plans, research intermediates, and review manifests live in the repository. A fresh
+session can reconstruct work without inheriting a prior context's assumptions.
 
-### Read before writing
+### Context isolation is an architecture tool
 
-Repository instructions, package scripts, sibling implementations, and current library documentation are
-inputs—not optional context. Plans and reviews cite source paths so another engineer can check the claim.
+Subagents get bounded questions and outputs. Parallel sessions improve independence only when they share an
+explicit subject and do not mutate the same files.
 
-### Separate judgment from enforcement
+### Discovery and verification are different jobs
 
-“Review authorization boundaries” is a skill: it requires reasoning. “Never push directly to `main`” is a
-hook: it is deterministic. Putting judgment into hooks creates false positives; leaving invariants in prose
-creates drift.
+The authoring context does not get the last word. Review and research candidates go to a fresh context whose
+job is to reject weak claims.
 
-### Fail closed only when confidence is high
+### Fail closed only on high-confidence rules
 
-Blocking hooks must have a narrow matcher, a clear reason, and an escape path through configuration. Checks
-that parse prose or depend on optional tools warn and fail open.
+Protected-branch safety is deterministic and may block. Prose-link parsing is weaker and only warns. Human
+judgment remains at product scope, risk acceptance, and publication boundaries.
 
-### Evidence over ritual
+## Provenance and public boundary
 
-The workflow does not accept “tests should pass.” It records the command, result, and relevant scope. It
-does not accept a review finding without a file and line. The artifact should let a second engineer verify
-the work without replaying the entire session.
+This repository is a curated, stack-neutral public edition of a larger private daily-use environment. The
+source snapshot included 36 skills, 13 hooks, 3 agents, 3 multi-lens review workflows, and 6 command
+surfaces; variants have been used by engineers at Briebug and KCS.
+
+The public edition demonstrates the mechanics without publishing private business methodology, custom agent
+runtime internals, project instructions, client code, client data, or client-identifying detail. The
+research plugin was re-authored around generic products and repositories rather than copied engagement
+material.
+
+Run `npm run secret-scan` before publication. Read [`SECURITY.md`](SECURITY.md) before enabling hooks.
 
 ## Repository map
 
@@ -204,23 +257,13 @@ the work without replaying the entire session.
 .
 ├── .claude-plugin/marketplace.json
 ├── install.sh
-├── plugins/engineering-system/
-│   ├── .claude-plugin/plugin.json
-│   ├── skills/                 # SDLC chain + authoring guide
-│   ├── agents/                 # explorer, test-writer, doc-updater
-│   ├── workflows/              # review lens definitions and protocol
-│   ├── commands/status.md      # compact read-only operator command
-│   ├── hooks/hooks.json        # lifecycle bindings
-│   └── scripts/                # deterministic local enforcement
-├── docs/                       # architecture, hooks, authoring
-└── tests/                      # fixture-backed hook tests
+├── plugins/
+│   ├── engineering-system/       # lifecycle, TDD, agents, hooks
+│   ├── review-swarm/             # parallel specialists + verifier
+│   └── research-intelligence/    # evidence pipeline + research agents
+├── docs/                         # architecture, authoring, hook contracts
+├── scripts/                      # validation and publication safety
+└── tests/                        # fixture-backed hooks and package checks
 ```
 
-## Security and provenance
-
-This public edition was curated from a private development environment. Before publication it is scanned
-for credentials, personal paths, internal project names, client identifiers, environment files, and
-connection strings. The private agent methodology and framework that informed the architecture are not
-part of this repository.
-
-Read [`SECURITY.md`](SECURITY.md) before enabling hooks. Contributions are licensed under the MIT License.
+MIT licensed. Focused issues and pull requests are welcome.
