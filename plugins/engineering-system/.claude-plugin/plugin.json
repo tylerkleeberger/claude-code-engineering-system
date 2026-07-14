@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "engineering-system",
+  "version": "1.0.0",
+  "description": "Plan-driven software delivery with specialized agents and deterministic quality gates.",
+  "author": {
+    "name": "Tyler Kleeberger"
+  },
+  "homepage": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "repository": "https://github.com/tylerkleeberger/claude-code-engineering-system",
+  "license": "MIT",
+  "keywords": ["engineering", "sdlc", "quality-gates", "code-review"]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "tyler-kleeberger-engineering",
+  "description": "Plan-driven engineering workflows and deterministic quality gates for Claude Code.",
+  "owner": {
+    "name": "Tyler Kleeberger"
+  },
+  "plugins": [
+    {
+      "name": "engineering-system",
+      "source": "./plugins/engineering-system",
+      "description": "A complete plan, implement, review, and ship workflow with enforceable hooks.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Tyler Kleeberger"
+      },
+      "category": "development",
+      "tags": ["engineering", "quality", "sdlc", "hooks"]
+    }
+  ]
+}
