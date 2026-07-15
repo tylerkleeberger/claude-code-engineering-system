@@ -15,7 +15,7 @@ prioritization.
 
 | Plugin | What it does | Native Claude Code components |
 |---|---|---|
-| `engineering-system` | Orients, plans, challenges assumptions, drives TDD, implements, reviews, and prepares a change for handoff | 8 skills, 3 agents, 1 command, 4 hook safeguards |
+| `engineering-system` | Orients, plans, challenges assumptions, drives TDD, implements, reviews, and prepares a change for handoff | 9 skills, 3 agents, 1 command, 4 hook safeguards |
 | `review-swarm` | Reviews one fixed plan or diff through parallel specialist contexts, then gives every candidate to a fresh falsification pass | 3 skills, 9 read-only agents |
 | `research-intelligence` | Surveys a market, analyzes product opportunities and a repository in parallel, then composes an evidence-linked brief | 5 skills, 5 research and analysis agents |
 

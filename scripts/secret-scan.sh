@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if command -v rg >/dev/null 2>&1; then
-  SEARCH=(rg -n -i --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!scripts/secret-scan.sh')
+  SEARCH=(rg -n -i --hidden --glob '!node_modules/**' --glob '!.git' --glob '!.git/**' --glob '!scripts/secret-scan.sh')
 else
   SEARCH=(grep -RInE --exclude-dir=.git --exclude-dir=node_modules --exclude=secret-scan.sh)
 fi
